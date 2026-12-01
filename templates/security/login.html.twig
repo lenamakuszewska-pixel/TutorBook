@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Logowanie · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page narrow">
+        <p class="section-kicker">Witaj ponownie</p>
+        <h1>Zaloguj się</h1>
+        {% if error %}<p class="form-error">{{ error.messageKey|trans(error.messageData, 'security') }}</p>{% endif %}
+        <form method="post" class="form-card">
+            <label for="email">Adres e-mail</label>
+            <input id="email" type="email" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+            <label for="password">Hasło</label>
+            <input id="password" type="password" name="_password" autocomplete="current-password" required>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button class="button" type="submit">Zaloguj</button>
+        </form>
+        <p>Nie masz konta? <a class="text-link" href="{{ path('app_register') }}">Zarejestruj się</a></p>
+    </main>
+{% endblock %}

@@ -11,6 +11,13 @@
         {% endblock %}
     </head>
     <body>
+        {% for label, messages in app.flashes %}
+            <div class="page-shell flash-list">
+                {% for message in messages %}
+                    <p class="flash flash-{{ label }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
         {% block body %}{% endblock %}
     </body>
 </html>

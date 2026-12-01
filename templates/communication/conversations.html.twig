@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% block title %}Wiadomości · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page">
+        <h1>Wiadomości</h1>
+        {% for conversation in conversations %}
+            {% set isTutor = app.user.id == conversation.tutor.user.id %}
+            <article class="form-card">
+                <h2>{{ isTutor ? conversation.student.fullName : conversation.tutor.displayName }}</h2>
+                <a class="text-link" href="{{ path('app_conversation_show', {id: conversation.id}) }}">Otwórz rozmowę →</a>
+            </article>
+        {% else %}<p>Nie masz jeszcze rozmów.</p>{% endfor %}
+    </main>
+{% endblock %}

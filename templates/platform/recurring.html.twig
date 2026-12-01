@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}Lekcje cykliczne · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page narrow">
+        <h1>Zaplanuj lekcje co tydzień</h1>
+        <p>Utworzymy prośby o rezerwację dla wszystkich terminów. Każdy z nich nadal wymaga potwierdzenia korepetytora.</p>
+        <form method="post" class="form-card">
+            <input type="hidden" name="_token" value="{{ csrf_token('recurring') }}">
+            <label for="offer">Oferta</label>
+            <select id="offer" name="offer" required>{% for offer in offers %}<option value="{{ offer.id }}">{{ offer.tutor.displayName }} · {{ offer.title }} · {{ offer.price }} zł</option>{% endfor %}</select>
+            <label for="startDate">Pierwszy dzień</label><input id="startDate" type="date" name="startDate" min="{{ 'now'|date('Y-m-d') }}" required>
+            <label for="startTime">Godzina</label><input id="startTime" type="time" name="startTime" required>
+            <label for="weeks">Liczba tygodni (maks. 12)</label><input id="weeks" type="number" name="weeks" min="1" max="12" value="4" required>
+            <button class="button" type="submit">Utwórz cykl</button>
+        </form>
+        <section class="section">
+            <h2>Twoje cykle</h2>
+            {% for cycle in cycles %}
+                <article class="form-card">
+                    <p>{{ cycle.offer.title }} · {{ cycle.dayOfWeek }}. dzień tygodnia · {{ cycle.startTime|date('H:i') }} · {{ cycle.status }}</p>
+                    <p>{{ cycle.reservations|length }} lekcji do {{ cycle.endDate|date('d.m.Y') }}</p>
+                    {% if cycle.status == 'active' %}
+                        <form method="post" action="{{ path('app_recurring_cancel', {id: cycle.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('recurring-cancel-' ~ cycle.id) }}">
+                            <button class="button button-small button-secondary" type="submit">Anuluj cały cykl</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% else %}<p>Nie masz cykli.</p>{% endfor %}
+        </section>
+    </main>
+{% endblock %}

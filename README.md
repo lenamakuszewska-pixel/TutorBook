@@ -1,4 +1,34 @@
-# TutorBook# System rezerwacji korepetycji
+# TutorBook — System rezerwacji korepetycji
+
+## Uruchomienie aplikacji
+
+Wymagania: PHP 8.4+, Composer oraz Docker z Docker Compose (baza PostgreSQL 16).
+
+```bash
+composer install
+docker compose up -d database
+php bin/console doctrine:migrations:migrate --no-interaction
+php bin/console app:catalog:seed
+php -S 127.0.0.1:8000 -t public public/index.php
+```
+
+Zarejestruj konto administratora i nadaj mu uprawnienia z konsoli:
+
+```bash
+php bin/console app:user:grant-admin admin@example.com
+```
+
+Następnie administrator może weryfikować profile korepetytorów oraz uzupełniać
+katalog. Rejestracja korepetytora tworzy profil oczekujący na zatwierdzenie.
+Powiadomienia e-mail wymagają skonfigurowania `MAILER_DSN`. Przypomnienia o
+lekcjach w ciągu 24 godzin uruchamia polecenie
+`php bin/console app:reservations:send-reminders` (można dodać je do crona).
+
+Testy uruchomisz poleceniem `php bin/phpunit`.
+
+Płatności są obecnie ewidencjonowane jako należności i mogą być ręcznie
+rozliczane przez administratora. Uruchomienie prawdziwych płatności online
+wymaga wybrania operatora i skonfigurowania jego danych dostępowych.
 
 ## Opis projektu
 

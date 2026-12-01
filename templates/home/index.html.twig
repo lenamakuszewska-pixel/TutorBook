@@ -14,7 +14,13 @@
             <a href="#jak-to-dziala">Jak to działa</a>
         </nav>
         <div class="header-actions">
-            <a class="button button-small" href="#korepetytorzy">Poznaj profile <span aria-hidden="true">↗</span></a>
+            {% if app.user %}
+                <a class="button button-small" href="{{ path('app_reservations') }}">Moje lekcje</a>
+                <a class="text-link" href="{{ path('app_logout') }}">Wyloguj</a>
+            {% else %}
+                <a class="text-link" href="{{ path('app_login') }}">Zaloguj</a>
+                <a class="button button-small" href="{{ path('app_register') }}">Załóż konto</a>
+            {% endif %}
         </div>
     </header>
 
@@ -45,8 +51,21 @@
                         <select id="lesson-mode" name="mode">
                             <option value="">Dowolna</option>
                             <option value="online" {{ selectedMode == 'online' ? 'selected' : '' }}>Online</option>
-                            <option value="stacjonarnie" {{ selectedMode == 'stacjonarnie' ? 'selected' : '' }}>Stacjonarnie</option>
+                            <option value="onsite" {{ selectedMode == 'onsite' ? 'selected' : '' }}>Stacjonarnie</option>
                         </select>
+                    </div>
+                    <div class="field">
+                        <label for="level">Poziom nauczania</label>
+                        <select id="level" name="level">
+                            <option value="">Dowolny</option>
+                            {% for level in levels %}
+                                <option value="{{ level.id }}" {{ selectedLevel == level.id ? 'selected' : '' }}>{{ level.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="max-price">Maks. cena (zł)</label>
+                        <input id="max-price" name="maxPrice" type="number" min="1" step="0.01" value="{{ maxPrice }}" placeholder="np. 100">
                     </div>
                     <button class="button search-button" type="submit">
                         Szukaj <span aria-hidden="true">→</span>
@@ -55,27 +74,25 @@
                 <p class="search-note">Dopasuj naukę do swojego planu i celów.</p>
             </div>
 
-            <div class="hero-art" aria-label="Przykładowy profil korepetytorki matematyki">
+            <div class="hero-art" aria-label="Przeglądanie ofert i terminów">
                 <div class="art-blob" aria-hidden="true"></div>
                 <div class="art-sun" aria-hidden="true"></div>
                 <div class="art-leaf" aria-hidden="true"></div>
                 <div class="floating-note floating-note-top">
-                    <span class="note-icon" aria-hidden="true">✓</span>
-                    Lekcje dopasowane do Ciebie
+                        Lekcje dopasowane do Ciebie
                 </div>
                 <article class="profile-card">
                     <div class="profile-top">
-                        <div class="avatar" aria-hidden="true">MN</div>
+                        <div class="avatar" aria-hidden="true">T</div>
                         <div>
-                            <p class="profile-name">Maja Nowak</p>
-                            <p class="profile-subject">Matematyka · liceum</p>
+                            <p class="profile-name">Twój plan nauki</p>
+                            <p class="profile-subject">Dopasowany do Twoich celów</p>
                         </div>
-                        <span class="profile-rating"><span class="rating-star" aria-hidden="true">★</span> 4.9</span>
                     </div>
                     <div class="profile-divider"></div>
                     <div class="profile-bottom">
-                        <span>Online · wolne terminy</span>
-                        <span class="profile-price">70 zł <span class="price-unit">/ lekcja</span></span>
+                        <span>Sprawdź dostępne terminy</span>
+                        <span class="profile-price">1:1</span>
                     </div>
                 </article>
                 <div class="floating-note floating-note-bottom">
@@ -96,7 +113,7 @@
             <div class="subject-grid">
                 {% for subject in subjects %}
                     <a class="subject-card" href="{{ path('app_home', {subject: subject.slug}) }}">
-                        <span class="subject-icon" aria-hidden="true">{{ subject.symbol }}</span>
+                        <span class="subject-icon" aria-hidden="true">{{ subject.name|slice(0, 1)|upper }}</span>
                         <strong>{{ subject.name }}</strong>
                         <span>Znajdź korepetytora <span aria-hidden="true">↗</span></span>
                     </a>
@@ -109,10 +126,10 @@
                 <div>
                     <p class="section-kicker">Dobry start do nauki</p>
                     <h2 id="tutors-title">
-                        {{ selectedSubject ? 'Korepetytorzy: ' ~ selectedSubjectName : 'Poznaj przykładowe profile' }}
+                        {{ selectedSubject ? 'Dostępne oferty korepetycji' : 'Poznaj korepetytorów' }}
                     </h2>
                 </div>
-                {% if selectedSubject or selectedMode %}
+                {% if selectedSubject or selectedMode or selectedLevel or maxPrice %}
                     <a class="text-link" href="{{ path('app_home') }}">Wyczyść wyszukiwanie <span aria-hidden="true">×</span></a>
                 {% endif %}
             </div>
@@ -122,25 +139,24 @@
                     {% for tutor in tutors %}
                         <article class="tutor-card">
                             <div class="profile-top">
-                                <div class="avatar {{ tutor.avatarClass }}" aria-hidden="true">{{ tutor.initials }}</div>
+                                <div class="avatar" aria-hidden="true">{{ tutor.tutor.displayName|slice(0, 1)|upper }}</div>
                                 <div>
-                                    <p class="profile-name">{{ tutor.name }}</p>
-                                    <p class="profile-subject">{{ tutor.subject }} · {{ tutor.level }}</p>
+                                    <p class="profile-name">{{ tutor.tutor.displayName }}</p>
+                                    <p class="profile-subject">{{ tutor.subject.name }} · {{ tutor.educationLevel.name }}</p>
                                 </div>
-                                <span class="profile-rating"><span class="rating-star" aria-hidden="true">★</span> {{ tutor.rating }}</span>
                             </div>
-                            <span class="tutor-badge">Przykładowy profil · {{ tutor.reviews }} opinii</span>
-                            <p class="tutor-description">{{ tutor.description }}</p>
+                            <span class="tutor-badge">{{ tutor.lessonMode == 'online' ? 'Online' : 'Stacjonarnie' }} · {{ tutor.durationMinutes }} min</span>
+                            <h3>{{ tutor.title }}</h3>
+                            <p class="tutor-description">{{ tutor.description ?: tutor.tutor.description|slice(0, 180) }}</p>
                             <div class="tutor-footer">
-                                <span>{{ tutor.modeLabel }}</span>
-                                <span class="tutor-price">{{ tutor.price }} zł <span class="price-unit">/ lekcja</span></span>
+                                <a class="text-link" href="{{ path('app_tutor_show', {id: tutor.tutor.id}) }}">Profil korepetytora →</a>
+                                <span class="tutor-price">{{ tutor.price|number_format(2, ',', ' ') }} zł <span class="price-unit">/ lekcja</span></span>
                             </div>
                         </article>
                     {% endfor %}
                 </div>
-                <p class="demo-caption">To przykładowe profile prezentujące wygląd ofert w TutorBook.</p>
             {% else %}
-                <p class="empty-results">Nie znaleźliśmy przykładowych profili dla wybranych kryteriów. Wybierz inne przedmioty lub formę zajęć.</p>
+                <p class="empty-results">Nie znaleźliśmy ofert spełniających te kryteria. Zmień filtry lub wróć później.</p>
             {% endif %}
         </section>
 

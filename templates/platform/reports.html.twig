@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block title %}Zestawienia · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page">
+        <h1>Zestawienia</h1>
+        <div class="stats-grid">
+            <article class="form-card"><strong>Zrealizowane lekcje</strong><p>{{ stats.completed }}</p></article>
+            <article class="form-card"><strong>Wydatki — zrealizowane</strong><p>{{ stats.spentCompleted|number_format(2, ',', ' ') }} zł</p></article>
+            <article class="form-card"><strong>Wydatki — zaplanowane / oczekujące</strong><p>{{ stats.spentReserved|number_format(2, ',', ' ') }} zł</p></article>
+            <article class="form-card"><strong>Przychód — zrealizowane</strong><p>{{ stats.earnedCompleted|number_format(2, ',', ' ') }} zł</p></article>
+            <article class="form-card"><strong>Przychód — zaplanowane / oczekujące</strong><p>{{ stats.earnedReserved|number_format(2, ',', ' ') }} zł</p></article>
+        </div>
+        <h2>Miesięczne zestawienie</h2>
+        <div class="table-wrap"><table><thead><tr><th>Miesiąc</th><th>Wydatki</th><th>Przychód</th><th>Zrealizowane lekcje</th></tr></thead><tbody>
+            {% for month, totals in monthly %}
+                <tr><td>{{ month }}</td><td>{{ totals.spent|number_format(2, ',', ' ') }} zł</td><td>{{ totals.earned|number_format(2, ',', ' ') }} zł</td><td>{{ totals.completed }}</td></tr>
+            {% else %}<tr><td colspan="4">Brak danych.</td></tr>{% endfor %}
+        </tbody></table></div>
+        <h2>Rezerwacje</h2>
+        <div class="table-wrap"><table><thead><tr><th>Termin</th><th>Przedmiot</th><th>Korepetytor</th><th>Uczeń</th><th>Cena</th><th>Status</th></tr></thead><tbody>
+            {% for reservation in reservations %}
+                <tr><td>{{ reservation.startAt|date('d.m.Y H:i') }}</td><td>{{ reservation.offer.subject.name }}</td><td>{{ reservation.tutor.displayName }}</td><td>{{ reservation.student.fullName }}</td><td>{{ reservation.price }} zł</td><td>{{ reservation.status }}</td></tr>
+            {% else %}<tr><td colspan="6">Brak rezerwacji.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </main>
+{% endblock %}

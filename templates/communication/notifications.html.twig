@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Powiadomienia · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page">
+        <h1>Powiadomienia</h1>
+        {% for notification in notifications %}
+            <article class="form-card {{ notification.read ? '' : 'unread' }}">
+                <h2>{{ notification.title }}</h2><p>{{ notification.content }}</p><small>{{ notification.createdAt|date('d.m.Y H:i') }}</small>
+                {% if not notification.read %}
+                    <form method="post" action="{{ path('app_notification_read', {id: notification.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('notification-' ~ notification.id) }}">
+                        <button class="text-link" type="submit">Oznacz jako przeczytane</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}<p>Brak powiadomień.</p>{% endfor %}
+    </main>
+{% endblock %}

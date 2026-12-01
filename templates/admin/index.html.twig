@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+{% block title %}Administracja · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page">
+        <p class="section-kicker">Administracja platformą</p><h1>Panel administratora</h1>
+        <div class="stats-grid">
+            <article class="form-card"><strong>Użytkownicy</strong><p>{{ users|length }}</p></article>
+            <article class="form-card"><strong>Rezerwacje</strong><p>{{ reservationCount }}</p></article>
+            <article class="form-card"><strong>Oczekujące profile</strong><p>{{ tutors|length }}</p></article>
+        </div>
+        <section class="section">
+            <h2>Weryfikacja korepetytorów</h2>
+            {% for tutor in tutors %}
+                <article class="form-card">
+                    <h3>{{ tutor.displayName }} · {{ tutor.user.email }}</h3><p>{{ tutor.description }}</p>
+                    <form method="post" action="{{ path('app_admin_tutor_verify', {id: tutor.id}) }}" class="action-row">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin-tutor-' ~ tutor.id) }}">
+                        <button class="button button-small" name="decision" value="approve">Zatwierdź i opublikuj</button>
+                        <button class="button button-small button-secondary" name="decision" value="reject">Odrzuć</button>
+                    </form>
+                </article>
+            {% else %}<p>Brak profili oczekujących na weryfikację.</p>{% endfor %}
+        </section>
+        <section class="section">
+            <h2>Konta użytkowników</h2>
+            <div class="table-wrap"><table><thead><tr><th>Użytkownik</th><th>E-mail</th><th>Role</th><th>Status</th><th>Akcja</th></tr></thead><tbody>
+                {% for user in users %}
+                    <tr><td>{{ user.fullName }}</td><td>{{ user.email }}</td><td>{{ user.roles|join(', ') }}</td><td>{{ user.active ? 'Aktywne' : 'Zablokowane' }}</td><td>
+                        {% if user.id != app.user.id %}
+                            <form method="post" action="{{ path('app_admin_user_toggle', {id: user.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('admin-user-' ~ user.id) }}">
+                                <button class="button button-small button-secondary" type="submit">{{ user.active ? 'Zablokuj' : 'Odblokuj' }}</button>
+                            </form>
+                        {% endif %}
+                    </td></tr>
+                {% endfor %}
+            </tbody></table></div>
+        </section>
+        <section class="section">
+            <h2>Katalog przedmiotów i poziomów</h2>
+            <div class="two-column">
+                <form method="post" action="{{ path('app_admin_catalog') }}" class="form-card">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin-catalog') }}"><input type="hidden" name="type" value="subject">
+                    <label for="subjectName">Nowy przedmiot</label><input id="subjectName" name="name" required>
+                    <button class="button" type="submit">Dodaj przedmiot</button>
+                    <ul>{% for subject in subjects %}<li>{{ subject.name }} {{ subject.active ? '' : '(nieaktywny)' }}</li>{% endfor %}</ul>
+                </form>
+                <form method="post" action="{{ path('app_admin_catalog') }}" class="form-card">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin-catalog') }}"><input type="hidden" name="type" value="level">
+                    <label for="levelName">Nowy poziom nauczania</label><input id="levelName" name="name" required>
+                    <label for="sortOrder">Kolejność</label><input id="sortOrder" type="number" name="sortOrder" value="0">
+                    <button class="button" type="submit">Dodaj poziom</button>
+                    <ul>{% for level in levels %}<li>{{ level.name }}</li>{% endfor %}</ul>
+                </form>
+            </div>
+        </section>
+        <section class="section">
+            <h2>Płatności oczekujące na ręczne rozliczenie</h2>
+            {% for payment in payments %}
+                <article class="form-card">
+                    <p>{{ payment.payer.fullName }} · rezerwacja #{{ payment.reservation.id }} · {{ payment.amount }} {{ payment.currency }}</p>
+                    <form method="post" action="{{ path('app_admin_payment_mark_paid', {id: payment.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin-payment-' ~ payment.id) }}">
+                        <button class="button button-small" type="submit">Oznacz jako opłacone</button>
+                    </form>
+                </article>
+            {% else %}<p>Brak oczekujących wpisów.</p>{% endfor %}
+        </section>
+    </main>
+{% endblock %}

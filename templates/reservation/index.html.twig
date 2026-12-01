@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+{% block title %}Moje rezerwacje · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page">
+        <div class="section-heading">
+            <div><p class="section-kicker">Twój kalendarz</p><h1>Rezerwacje lekcji</h1></div>
+            <div class="header-actions">
+                <a class="button button-small" href="{{ path('app_calendar_ics') }}">Pobierz kalendarz (.ics)</a>
+                <a class="button button-small" href="{{ path('app_recurring') }}">Zaplanuj cykl</a>
+            </div>
+        </div>
+        {% for reservation in reservations %}
+            {% set isTutor = app.user.id == reservation.tutor.user.id %}
+            <article class="form-card reservation-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>{{ reservation.offer.subject.name }} · {{ reservation.offer.title }}</h2>
+                        <p>{{ reservation.startAt|date('d.m.Y H:i') }}–{{ reservation.endAt|date('H:i') }} · {{ reservation.price|number_format(2, ',', ' ') }} zł · {{ reservation.status }}</p>
+                        <p>{{ isTutor ? 'Uczeń: ' ~ reservation.student.fullName : 'Korepetytor: ' ~ reservation.tutor.displayName }}</p>
+                    </div>
+                </div>
+                <form method="post" action="{{ path('app_message_reservation', {id: reservation.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('message-reservation-' ~ reservation.id) }}">
+                    <button class="text-link" type="submit">Otwórz wiadomość z drugą stroną →</button>
+                </form>
+                {% if reservation.studentNote %}<p>Uwagi ucznia: {{ reservation.studentNote }}</p>{% endif %}
+                {% if reservation.tutorNote %}<p>Uwagi korepetytora: {{ reservation.tutorNote }}</p>{% endif %}
+
+                <div class="action-row">
+                    {% if isTutor and reservation.status == 'pending' %}
+                        <form method="post" action="{{ path('app_reservation_status', {id: reservation.id, status: 'confirmed'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reservation-' ~ reservation.id) }}">
+                            <button class="button button-small" type="submit">Potwierdź</button>
+                        </form>
+                        <form method="post" action="{{ path('app_reservation_status', {id: reservation.id, status: 'rejected'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reservation-' ~ reservation.id) }}">
+                            <button class="button button-small button-secondary" type="submit">Odrzuć</button>
+                        </form>
+                    {% endif %}
+                    {% if reservation.status in ['pending', 'confirmed'] %}
+                        <form method="post" action="{{ path('app_reservation_status', {id: reservation.id, status: 'cancelled'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reservation-' ~ reservation.id) }}">
+                            <button class="button button-small button-secondary" type="submit">Anuluj</button>
+                        </form>
+                    {% endif %}
+                    {% if isTutor and reservation.status == 'confirmed' and reservation.endAt < date() %}
+                        <form method="post" action="{{ path('app_reservation_status', {id: reservation.id, status: 'completed'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reservation-' ~ reservation.id) }}">
+                            <button class="button button-small" type="submit">Oznacz jako zrealizowaną</button>
+                        </form>
+                    {% endif %}
+                    {% if not isTutor and reservation.status in ['pending', 'confirmed'] %}
+                        <form method="post" action="{{ path('app_reservation_reschedule', {id: reservation.id}) }}" class="inline-form">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reschedule-' ~ reservation.id) }}">
+                            <label class="sr-only" for="reschedule-{{ reservation.id }}">Nowy termin</label>
+                            <input id="reschedule-{{ reservation.id }}" type="datetime-local" name="startAt" required>
+                            <input type="text" name="message" maxlength="1000" placeholder="Wiadomość">
+                            <button class="button button-small" type="submit">Proponuj zmianę</button>
+                        </form>
+                    {% endif %}
+                    {% if not isTutor and reservation.status in ['confirmed', 'completed'] %}
+                        {% if reservation.payments is empty %}
+                            <form method="post" action="{{ path('app_payment_start', {id: reservation.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('payment-' ~ reservation.id) }}">
+                                <button class="button button-small" type="submit">Zapisz płatność</button>
+                            </form>
+                        {% else %}
+                            <span>Płatność: {{ reservation.payments|last.status }}</span>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                {% for proposal in reservation.rescheduleRequests %}
+                    {% if proposal.status == 'pending' and proposal.requestedBy.id != app.user.id %}
+                        <div class="proposal-box">
+                            <p>Proponowany termin: {{ proposal.proposedStartAt|date('d.m.Y H:i') }} {{ proposal.message }}</p>
+                            <form method="post" action="{{ path('app_reschedule_resolve', {id: proposal.id}) }}" class="action-row">
+                                <input type="hidden" name="_token" value="{{ csrf_token('reschedule-resolve-' ~ proposal.id) }}">
+                                <button class="button button-small" name="decision" value="accept">Akceptuj</button>
+                                <button class="button button-small button-secondary" name="decision" value="reject">Odrzuć</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if not isTutor and reservation.status == 'completed' and not reservation.review %}
+                    <form method="post" action="{{ path('app_review_create', {id: reservation.id}) }}" class="inline-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('review-' ~ reservation.id) }}">
+                        <label for="rating-{{ reservation.id }}">Ocena</label>
+                        <select id="rating-{{ reservation.id }}" name="rating">{% for rating in 1..5 %}<option value="{{ rating }}">{{ rating }}/5</option>{% endfor %}</select>
+                        <input name="comment" maxlength="2000" placeholder="Opinia (opcjonalnie)">
+                        <button class="button button-small" type="submit">Dodaj opinię</button>
+                    </form>
+                {% elseif reservation.review %}
+                    <p>Twoja opinia: {{ reservation.review.rating }}/5 {{ reservation.review.comment }}</p>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="empty-results">Nie masz jeszcze rezerwacji. <a class="text-link" href="{{ path('app_home') }}">Znajdź korepetytora →</a></p>
+        {% endfor %}
+    </main>
+{% endblock %}

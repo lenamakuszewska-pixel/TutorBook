@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% block title %}Rozmowa · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page narrow">
+        <h1>Rozmowa: {{ conversation.tutor.displayName }} / {{ conversation.student.fullName }}</h1>
+        <div class="message-list">
+            {% for message in messages %}
+                <article class="form-card {{ message.sender.id == app.user.id ? 'message-own' : '' }}">
+                    <strong>{{ message.sender.fullName }}</strong><small> · {{ message.createdAt|date('d.m.Y H:i') }}</small>
+                    <p>{{ message.content }}</p>
+                </article>
+            {% else %}<p>Rozpocznij rozmowę, wysyłając wiadomość.</p>{% endfor %}
+        </div>
+        <form method="post" class="form-card">
+            <input type="hidden" name="_token" value="{{ csrf_token('conversation-' ~ conversation.id) }}">
+            <label for="content">Wiadomość</label><textarea id="content" name="content" maxlength="5000" required rows="4"></textarea>
+            <button class="button" type="submit">Wyślij</button>
+        </form>
+    </main>
+{% endblock %}

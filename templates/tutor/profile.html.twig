@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profil korepetytora · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page narrow">
+        <h1>Twój profil korepetytora</h1>
+        <p>Status weryfikacji: <strong>{{ tutor.verificationStatus }}</strong>. Administrator musi zatwierdzić profil, zanim będzie publiczny.</p>
+        <form method="post" class="form-card">
+            <input type="hidden" name="_token" value="{{ csrf_token('tutor-profile') }}">
+            <label for="displayName">Nazwa wyświetlana</label><input id="displayName" name="displayName" required value="{{ tutor.displayName }}">
+            <label for="description">Opis doświadczenia i zajęć</label><textarea id="description" name="description" required rows="6">{{ tutor.description }}</textarea>
+            <label for="education">Wykształcenie</label><textarea id="education" name="education" rows="3">{{ tutor.education }}</textarea>
+            <label for="city">Miasto</label><input id="city" name="city" value="{{ tutor.city }}">
+            <label class="check-row"><input type="checkbox" name="onlineAvailable" {{ tutor.onlineAvailable ? 'checked' : '' }}> Prowadzę lekcje online</label>
+            <label class="check-row"><input type="checkbox" name="onsiteAvailable" {{ tutor.onsiteAvailable ? 'checked' : '' }}> Prowadzę lekcje stacjonarnie</label>
+            <button class="button" type="submit">Zapisz profil</button>
+        </form>
+    </main>
+{% endblock %}

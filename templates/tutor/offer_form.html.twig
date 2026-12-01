@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nowa oferta · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page narrow">
+        <h1>{{ offer is defined ? 'Edytuj ofertę' : 'Dodaj ofertę korepetycji' }}</h1>
+        <form method="post" class="form-card">
+            <input type="hidden" name="_token" value="{{ csrf_token(offer is defined ? 'tutor-offer-' ~ offer.id : 'tutor-offer') }}">
+            <label for="title">Nazwa oferty</label><input id="title" name="title" required maxlength="200" value="{{ offer.title|default('') }}">
+            <label for="subject">Przedmiot</label><select id="subject" name="subject" required>{% for subject in subjects %}<option value="{{ subject.id }}" {{ offer is defined and offer.subject.id == subject.id ? 'selected' : '' }}>{{ subject.name }}</option>{% endfor %}</select>
+            <label for="level">Poziom nauczania</label><select id="level" name="level" required>{% for level in levels %}<option value="{{ level.id }}" {{ offer is defined and offer.educationLevel.id == level.id ? 'selected' : '' }}>{{ level.name }}</option>{% endfor %}</select>
+            <label for="price">Cena za lekcję (zł)</label><input id="price" type="number" name="price" min="0.01" step="0.01" value="{{ offer.price|default('') }}" required>
+            <label for="duration">Czas trwania (minuty)</label><input id="duration" type="number" name="duration" min="15" max="240" step="15" value="{{ offer.durationMinutes|default(60) }}" required>
+            <label for="mode">Forma zajęć</label><select id="mode" name="mode"><option value="online" {{ offer is defined and offer.lessonMode == 'online' ? 'selected' : '' }}>Online</option><option value="onsite" {{ offer is defined and offer.lessonMode == 'onsite' ? 'selected' : '' }}>Stacjonarnie</option></select>
+            <label for="description">Opis</label><textarea id="description" name="description" rows="4">{{ offer.description|default('') }}</textarea>
+            <button class="button" type="submit">{{ offer is defined ? 'Zapisz ofertę' : 'Dodaj ofertę' }}</button>
+        </form>
+    </main>
+{% endblock %}

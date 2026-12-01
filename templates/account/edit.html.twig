@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Moje konto · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page narrow">
+        <h1>Ustawienia konta</h1>
+        <form method="post" class="form-card">
+            <input type="hidden" name="_token" value="{{ csrf_token('account-profile') }}">
+            <label for="firstName">Imię</label><input id="firstName" name="firstName" value="{{ account.firstName }}" required>
+            <label for="lastName">Nazwisko</label><input id="lastName" name="lastName" value="{{ account.lastName }}" required>
+            <label for="email">E-mail</label><input id="email" type="email" name="email" value="{{ account.email }}" required>
+            <label for="phone">Telefon</label><input id="phone" name="phone" value="{{ account.phone }}">
+            <h2>Zmiana hasła (opcjonalnie)</h2>
+            <label for="currentPassword">Obecne hasło</label><input id="currentPassword" type="password" name="currentPassword" autocomplete="current-password">
+            <label for="newPassword">Nowe hasło (co najmniej 10 znaków)</label><input id="newPassword" type="password" name="newPassword" minlength="10" autocomplete="new-password">
+            <button class="button" type="submit">Zapisz zmiany</button>
+        </form>
+    </main>
+{% endblock %}

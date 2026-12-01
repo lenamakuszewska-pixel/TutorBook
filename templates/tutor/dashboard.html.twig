@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% block title %}Panel korepetytora · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page">
+        <p class="section-kicker">Panel korepetytora · {{ tutor.verificationStatus }}</p>
+        <h1>Witaj, {{ tutor.displayName }}</h1>
+        <p><a class="button button-small" href="{{ path('app_tutor_profile') }}">Edytuj profil</a> <a class="button button-small" href="{{ path('app_tutor_offer_new') }}">Dodaj ofertę</a> <a class="button button-small" href="{{ path('app_tutor_availability') }}">Dostępność</a></p>
+        <div class="stats-grid">
+            <article class="form-card"><strong>Przychód zrealizowany</strong><p>{{ income|number_format(2, ',', ' ') }} zł</p></article>
+            <article class="form-card"><strong>Aktywne oferty</strong><p>{{ tutor.offers|length }}</p></article>
+        </div>
+        <h2>Twoje oferty</h2>
+        <ul>{% for offer in tutor.offers %}<li>{{ offer.title }} · {{ offer.subject.name }} · {{ offer.price|number_format(2, ',', ' ') }} zł · {{ offer.active ? 'aktywna' : 'nieaktywna' }}
+            <a class="text-link" href="{{ path('app_tutor_offer_edit', {id: offer.id}) }}">Edytuj</a>
+            <form method="post" action="{{ path('app_tutor_offer_toggle', {id: offer.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('tutor-offer-toggle-' ~ offer.id) }}"><button class="text-link" type="submit">{{ offer.active ? 'Dezaktywuj' : 'Aktywuj' }}</button></form>
+        </li>{% else %}<li>Nie dodano ofert.</li>{% endfor %}</ul>
+        <h2>Rezerwacje</h2>
+        <a class="text-link" href="{{ path('app_reservations') }}">Zarządzaj rezerwacjami →</a>
+    </main>
+{% endblock %}

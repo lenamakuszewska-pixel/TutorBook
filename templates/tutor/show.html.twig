@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ tutor.displayName }} · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page">
+        <p class="section-kicker">Profil korepetytora</p>
+        <h1>{{ tutor.displayName }}</h1>
+        <p>{{ tutor.description }}</p>
+        {% if tutor.education %}<p><strong>Wykształcenie:</strong> {{ tutor.education }}</p>{% endif %}
+        {% if tutor.city %}<p><strong>Miasto:</strong> {{ tutor.city }}</p>{% endif %}
+
+        <section class="section">
+            <h2>Oferty</h2>
+            {% if offers is empty %}
+                <p>Ten korepetytor nie ma teraz aktywnych ofert.</p>
+            {% else %}
+                <form method="get" class="form-card inline-form">
+                    <label for="offer">Oferta</label>
+                    <select id="offer" name="offer">
+                        {% for offer in offers %}
+                            <option value="{{ offer.id }}" {{ selectedOffer and selectedOffer.id == offer.id ? 'selected' : '' }}>
+                                {{ offer.title }} · {{ offer.price|number_format(2, ',', ' ') }} zł · {{ offer.durationMinutes }} min
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <label for="date">Termin</label>
+                    <input id="date" type="date" name="date" value="{{ date|date('Y-m-d') }}" min="{{ 'now'|date('Y-m-d') }}">
+                    <button class="button button-small" type="submit">Pokaż terminy</button>
+                </form>
+                {% if selectedOffer %}
+                    <article class="tutor-card">
+                        <h3>{{ selectedOffer.title }}</h3>
+                        <p>{{ selectedOffer.description ?: tutor.description }}</p>
+                        <p>{{ selectedOffer.subject.name }} · {{ selectedOffer.educationLevel.name }} · {{ selectedOffer.lessonMode == 'online' ? 'Online' : 'Stacjonarnie' }}</p>
+                        {% if app.user and app.user.id != tutor.user.id %}
+                            <form method="post" action="{{ path('app_message_start', {id: tutor.id}) }}" class="inline-form">
+                                <input type="hidden" name="_token" value="{{ csrf_token('message-start-' ~ tutor.id) }}">
+                                <button class="text-link" type="submit">Napisz do korepetytora</button>
+                            </form>
+                        {% endif %}
+                        {% if slots %}
+                            <h4>Wolne terminy — {{ date|date('d.m.Y') }}</h4>
+                            <div class="slot-list">
+                                {% for slot in slots %}
+                                    {% if app.user and app.user.id != tutor.user.id %}
+                                        <form method="post" action="{{ path('app_reservation_book', {offerId: selectedOffer.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('book-' ~ selectedOffer.id) }}">
+                                            <input type="hidden" name="startAt" value="{{ slot|date('Y-m-d\\TH:i') }}">
+                                            <button class="button button-small" type="submit">{{ slot|date('H:i') }} · Rezerwuj</button>
+                                        </form>
+                                    {% elseif not app.user %}
+                                        <a class="button button-small" href="{{ path('app_login') }}">{{ slot|date('H:i') }} · Zaloguj się, aby zarezerwować</a>
+                                    {% else %}
+                                        <span>{{ slot|date('H:i') }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p>Brak wolnych terminów w wybranym dniu.</p>
+                        {% endif %}
+                    </article>
+                {% endif %}
+            {% endif %}
+        </section>
+
+        {% if reviews is not empty %}
+            <section class="section">
+                <h2>Opinie uczniów</h2>
+                {% for review in reviews %}
+                    <article class="form-card">
+                        <strong>{{ review.author.firstName }} · {{ review.rating }}/5</strong>
+                        <p>{{ review.comment }}</p>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </main>
+{% endblock %}

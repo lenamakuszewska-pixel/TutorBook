@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}Rejestracja · TutorBook{% endblock %}
+{% block body %}
+    {% include '_navigation.html.twig' %}
+    <main class="page-shell content-page narrow">
+        <p class="section-kicker">Dołącz do TutorBook</p>
+        <h1>Utwórz konto</h1>
+        <form method="post" class="form-card">
+            <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
+            <label for="firstName">Imię</label><input id="firstName" name="firstName" required maxlength="100">
+            <label for="lastName">Nazwisko</label><input id="lastName" name="lastName" required maxlength="100">
+            <label for="email">Adres e-mail</label><input id="email" type="email" name="email" required maxlength="180">
+            <label for="phone">Telefon (opcjonalnie)</label><input id="phone" name="phone" maxlength="20">
+            <label for="accountType">Rodzaj konta</label>
+            <select id="accountType" name="accountType">
+                <option value="student">Uczeń / rodzic</option>
+                <option value="tutor">Korepetytor</option>
+            </select>
+            <label for="password">Hasło (co najmniej 10 znaków)</label><input id="password" type="password" name="password" minlength="10" autocomplete="new-password" required>
+            <button class="button" type="submit">Utwórz konto</button>
+        </form>
+    </main>
+{% endblock %}
