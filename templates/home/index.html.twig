@@ -1,0 +1,188 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TutorBook - znajdź korepetytora dla siebie{% endblock %}
+
+{% block body %}
+    <header class="page-shell site-header">
+        <a class="brand" href="{{ path('app_home') }}" aria-label="TutorBook - strona główna">
+            <span class="brand-mark" aria-hidden="true">T</span>
+            <span>Tutor<span>Book</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Nawigacja główna">
+            <a href="#przedmioty">Przedmioty</a>
+            <a href="#korepetytorzy">Korepetytorzy</a>
+            <a href="#jak-to-dziala">Jak to działa</a>
+        </nav>
+        <div class="header-actions">
+            <a class="button button-small" href="#korepetytorzy">Poznaj profile <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-shell hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-dot"></span> Ucz się na własnych zasadach</p>
+                <h1 id="hero-title">Nauka, która w końcu <span class="highlight">ma sens.</span></h1>
+                <p class="hero-description">
+                    Znajdź korepetytora, z którym trudne tematy stają się proste.
+                    Wybierz przedmiot, poziom i ucz się w swoim tempie.
+                </p>
+
+                <form class="search-panel" action="{{ path('app_home') }}" method="get">
+                    <div class="field">
+                        <label for="subject">Czego chcesz się uczyć?</label>
+                        <select id="subject" name="subject">
+                            <option value="">Wybierz przedmiot</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.slug }}" {{ selectedSubject == subject.slug ? 'selected' : '' }}>
+                                    {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="lesson-mode">Forma zajęć</label>
+                        <select id="lesson-mode" name="mode">
+                            <option value="">Dowolna</option>
+                            <option value="online" {{ selectedMode == 'online' ? 'selected' : '' }}>Online</option>
+                            <option value="stacjonarnie" {{ selectedMode == 'stacjonarnie' ? 'selected' : '' }}>Stacjonarnie</option>
+                        </select>
+                    </div>
+                    <button class="button search-button" type="submit">
+                        Szukaj <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+                <p class="search-note">Dopasuj naukę do swojego planu i celów.</p>
+            </div>
+
+            <div class="hero-art" aria-label="Przykładowy profil korepetytorki matematyki">
+                <div class="art-blob" aria-hidden="true"></div>
+                <div class="art-sun" aria-hidden="true"></div>
+                <div class="art-leaf" aria-hidden="true"></div>
+                <div class="floating-note floating-note-top">
+                    <span class="note-icon" aria-hidden="true">✓</span>
+                    Lekcje dopasowane do Ciebie
+                </div>
+                <article class="profile-card">
+                    <div class="profile-top">
+                        <div class="avatar" aria-hidden="true">MN</div>
+                        <div>
+                            <p class="profile-name">Maja Nowak</p>
+                            <p class="profile-subject">Matematyka · liceum</p>
+                        </div>
+                        <span class="profile-rating"><span class="rating-star" aria-hidden="true">★</span> 4.9</span>
+                    </div>
+                    <div class="profile-divider"></div>
+                    <div class="profile-bottom">
+                        <span>Online · wolne terminy</span>
+                        <span class="profile-price">70 zł <span class="price-unit">/ lekcja</span></span>
+                    </div>
+                </article>
+                <div class="floating-note floating-note-bottom">
+                    <span class="note-icon" aria-hidden="true">1:1</span>
+                    Twoje tempo, Twoje cele
+                </div>
+            </div>
+        </section>
+
+        <section class="page-shell section" id="przedmioty" aria-labelledby="subjects-title">
+            <div class="section-heading">
+                <div>
+                    <p class="section-kicker">Wybierz swoją ścieżkę</p>
+                    <h2 id="subjects-title">Czego chcesz się nauczyć?</h2>
+                </div>
+                <a class="text-link" href="#korepetytorzy">Zobacz korepetytorów <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="subject-grid">
+                {% for subject in subjects %}
+                    <a class="subject-card" href="{{ path('app_home', {subject: subject.slug}) }}">
+                        <span class="subject-icon" aria-hidden="true">{{ subject.symbol }}</span>
+                        <strong>{{ subject.name }}</strong>
+                        <span>Znajdź korepetytora <span aria-hidden="true">↗</span></span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="page-shell section tutor-section" id="korepetytorzy" aria-labelledby="tutors-title">
+            <div class="section-heading">
+                <div>
+                    <p class="section-kicker">Dobry start do nauki</p>
+                    <h2 id="tutors-title">
+                        {{ selectedSubject ? 'Korepetytorzy: ' ~ selectedSubjectName : 'Poznaj przykładowe profile' }}
+                    </h2>
+                </div>
+                {% if selectedSubject or selectedMode %}
+                    <a class="text-link" href="{{ path('app_home') }}">Wyczyść wyszukiwanie <span aria-hidden="true">×</span></a>
+                {% endif %}
+            </div>
+
+            {% if tutors is not empty %}
+                <div class="tutor-grid">
+                    {% for tutor in tutors %}
+                        <article class="tutor-card">
+                            <div class="profile-top">
+                                <div class="avatar {{ tutor.avatarClass }}" aria-hidden="true">{{ tutor.initials }}</div>
+                                <div>
+                                    <p class="profile-name">{{ tutor.name }}</p>
+                                    <p class="profile-subject">{{ tutor.subject }} · {{ tutor.level }}</p>
+                                </div>
+                                <span class="profile-rating"><span class="rating-star" aria-hidden="true">★</span> {{ tutor.rating }}</span>
+                            </div>
+                            <span class="tutor-badge">Przykładowy profil · {{ tutor.reviews }} opinii</span>
+                            <p class="tutor-description">{{ tutor.description }}</p>
+                            <div class="tutor-footer">
+                                <span>{{ tutor.modeLabel }}</span>
+                                <span class="tutor-price">{{ tutor.price }} zł <span class="price-unit">/ lekcja</span></span>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+                <p class="demo-caption">To przykładowe profile prezentujące wygląd ofert w TutorBook.</p>
+            {% else %}
+                <p class="empty-results">Nie znaleźliśmy przykładowych profili dla wybranych kryteriów. Wybierz inne przedmioty lub formę zajęć.</p>
+            {% endif %}
+        </section>
+
+        <section class="steps-section" id="jak-to-dziala" aria-labelledby="steps-title">
+            <div class="page-shell">
+                <div class="steps-heading">
+                    <p class="section-kicker">Prosto i bez stresu</p>
+                    <h2 id="steps-title">Twoja nauka. Twój plan.</h2>
+                    <p>Od pierwszego wyszukiwania do lekcji, która naprawdę pomaga — wszystko w kilku prostych krokach.</p>
+                </div>
+                <div class="steps-grid">
+                    <article class="step">
+                        <span class="step-number">01</span>
+                        <h3>Wybierz przedmiot</h3>
+                        <p>Określ, czego potrzebujesz i na jakim poziomie chcesz się uczyć.</p>
+                    </article>
+                    <article class="step">
+                        <span class="step-number">02</span>
+                        <h3>Poznaj korepetytora</h3>
+                        <p>Porównaj profile, doświadczenie i sposób prowadzenia zajęć.</p>
+                    </article>
+                    <article class="step">
+                        <span class="step-number">03</span>
+                        <h3>Zarezerwuj lekcję</h3>
+                        <p>Wybierz dogodny termin i zacznij naukę w swoim rytmie.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="page-shell footer-inner">
+            <a class="brand" href="{{ path('app_home') }}">
+                <span class="brand-mark" aria-hidden="true">T</span>
+                <span>Tutor<span>Book</span></span>
+            </a>
+            <p class="footer-copy">© {{ 'now'|date('Y') }} TutorBook. Nauka zaczyna się od dobrego dopasowania.</p>
+            <nav class="footer-links" aria-label="Nawigacja w stopce">
+                <a href="#przedmioty">Przedmioty</a>
+                <a href="#jak-to-dziala">Jak to działa</a>
+            </nav>
+        </div>
+    </footer>
+{% endblock %}
