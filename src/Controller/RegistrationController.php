@@ -25,12 +25,18 @@ final class RegistrationController extends AbstractController
             $firstName = trim($request->request->getString('firstName'));
             $lastName = trim($request->request->getString('lastName'));
             $password = $request->request->getString('password');
+            $passwordConfirmation = $request->request->getString('passwordConfirmation');
             $role = $request->request->getString('accountType', 'student');
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)
                 || $firstName === '' || $lastName === ''
                 || strlen($password) < 10 || !in_array($role, ['student', 'tutor'], true)) {
                 $this->addFlash('error', 'Sprawdź dane. Hasło musi mieć co najmniej 10 znaków.');
+                return $this->render('security/register.html.twig');
+            }
+
+            if ($password !== $passwordConfirmation) {
+                $this->addFlash('error', 'Podane hasła nie są identyczne.');
                 return $this->render('security/register.html.twig');
             }
 

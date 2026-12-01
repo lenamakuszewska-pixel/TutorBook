@@ -37,6 +37,7 @@ final class RegistrationControllerTest extends WebTestCase
             'phone' => '',
             'accountType' => 'student',
             'password' => 'strong-password-123',
+            'passwordConfirmation' => 'strong-password-123',
         ]);
 
         self::assertResponseRedirects('/login');
@@ -60,6 +61,7 @@ final class RegistrationControllerTest extends WebTestCase
             'phone' => '',
             'accountType' => 'tutor',
             'password' => 'strong-password-456',
+            'passwordConfirmation' => 'strong-password-456',
         ]);
 
         self::assertResponseRedirects('/login');
@@ -69,5 +71,26 @@ final class RegistrationControllerTest extends WebTestCase
         self::assertSame(TutorProfile::VERIFICATION_PENDING, $profile->getVerificationStatus());
         self::assertFalse($profile->isPublic());
         self::assertContains('ROLE_TUTOR', $profile->getUser()->getRoles());
+    }
+
+    public function testRegistrationRejectsMismatchedPasswords(): void
+    {
+        $client = $this->client;
+        $crawler = $client->request('GET', '/register');
+        $form = $crawler->selectButton('Utwórz konto')->form();
+        $client->submit($form, [
+            '_token' => $form->getValues()['_token'],
+            'firstName' => 'Jan',
+            'lastName' => 'Uczeń',
+            'email' => 'mismatch@example.test',
+            'phone' => '',
+            'accountType' => 'student',
+            'password' => 'strong-password-123',
+            'passwordConfirmation' => 'different-password-456',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertNull(static::getContainer()->get(EntityManagerInterface::class)
+            ->getRepository(User::class)->findOneBy(['email' => 'mismatch@example.test']));
     }
 }
