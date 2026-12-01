@@ -2,7 +2,9 @@
 
 ## Uruchomienie aplikacji
 
-Wymagania: PHP 8.4+, Composer oraz Docker z Docker Compose (baza PostgreSQL 16).
+Wymagania: PHP 8.4+ z włączonym rozszerzeniem `pdo_pgsql`, Composer oraz Docker
+z Docker Compose (baza PostgreSQL 16). Rozszerzenie musi być aktywne w tym samym
+PHP, którego używasz do uruchamiania aplikacji.
 
 ```bash
 composer install
