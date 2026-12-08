@@ -14,6 +14,16 @@ php bin/console app:catalog:seed
 php -S 127.0.0.1:8000 -t public public/index.php
 ```
 
+Do uruchomienia aplikacji z przykładowymi danymi użyj:
+
+```bash
+php bin/console app:demo:seed
+```
+
+Komenda jest idempotentna i dodaje przykładowych korepetytorów, uczniów oraz
+konto administratora. Wszystkie konta demonstracyjne używają hasła
+`Demo1234!`. Konto administratora: `admin@demo.pl`.
+
 Zarejestruj konto administratora i nadaj mu uprawnienia z konsoli:
 
 ```bash
