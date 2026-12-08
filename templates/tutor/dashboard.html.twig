@@ -12,8 +12,10 @@
         </div>
         <h2>Twoje oferty</h2>
         <ul>{% for offer in tutor.offers %}<li>{{ offer.title }} · {{ offer.subject.name }} · {{ offer.price|number_format(2, ',', ' ') }} zł · {{ offer.active ? 'aktywna' : 'nieaktywna' }}
-            <a class="text-link" href="{{ path('app_tutor_offer_edit', {id: offer.id}) }}">Edytuj</a>
-            <form method="post" action="{{ path('app_tutor_offer_toggle', {id: offer.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('tutor-offer-toggle-' ~ offer.id) }}"><button class="text-link" type="submit">{{ offer.active ? 'Dezaktywuj' : 'Aktywuj' }}</button></form>
+            {% if is_granted('TUTOR_PROFILE_EDIT', offer.tutor) %}
+                <a class="text-link" href="{{ path('app_tutor_offer_edit', {id: offer.id}) }}">Edytuj</a>
+                <form method="post" action="{{ path('app_tutor_offer_toggle', {id: offer.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('tutor-offer-toggle-' ~ offer.id) }}"><button class="text-link" type="submit">{{ offer.active ? 'Dezaktywuj' : 'Aktywuj' }}</button></form>
+            {% endif %}
         </li>{% else %}<li>Nie dodano ofert.</li>{% endfor %}</ul>
         <h2>Rezerwacje</h2>
         <a class="text-link" href="{{ path('app_reservations') }}">Zarządzaj rezerwacjami →</a>

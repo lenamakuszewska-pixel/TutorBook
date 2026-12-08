@@ -30,13 +30,13 @@
         <section class="section">
             <h2>Harmonogram tygodniowy</h2>
             <ul>{% for item in tutor.availabilities %}<li>{{ weekdays[item.dayOfWeek - 1] }} · {{ item.startTime|date('H:i') }}–{{ item.endTime|date('H:i') }}
-                <form method="post" action="{{ path('app_tutor_availability_remove', {id: item.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('availability-remove-' ~ item.id) }}"><button class="text-link" type="submit">Usuń</button></form>
+                {% if is_granted('TUTOR_PROFILE_EDIT', item.tutor) %}<form method="post" action="{{ path('app_tutor_availability_remove', {id: item.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('availability-remove-' ~ item.id) }}"><button class="text-link" type="submit">Usuń</button></form>{% endif %}
             </li>{% else %}<li>Nie zdefiniowano godzin pracy.</li>{% endfor %}</ul>
         </section>
         <section class="section">
             <h2>Wyjątki</h2>
             <ul>{% for item in tutor.exceptions %}<li>{{ item.exceptionType == 'block' ? 'Blokada' : 'Dodatkowy termin' }} · {{ item.startAt|date('d.m.Y H:i') }}–{{ item.endAt|date('d.m.Y H:i') }} {{ item.reason }}
-                <form method="post" action="{{ path('app_tutor_exception_remove', {id: item.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('exception-remove-' ~ item.id) }}"><button class="text-link" type="submit">Usuń</button></form>
+                {% if is_granted('TUTOR_PROFILE_EDIT', item.tutor) %}<form method="post" action="{{ path('app_tutor_exception_remove', {id: item.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('exception-remove-' ~ item.id) }}"><button class="text-link" type="submit">Usuń</button></form>{% endif %}
             </li>{% else %}<li>Brak wyjątków.</li>{% endfor %}</ul>
         </section>
     </main>

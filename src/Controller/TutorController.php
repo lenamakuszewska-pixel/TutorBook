@@ -12,6 +12,7 @@ use App\Entity\TutorOffer;
 use App\Entity\TutorProfile;
 use App\Entity\User;
 use App\Service\AvailabilityService;
+use App\Security\Voter\TutorProfileVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -93,6 +94,7 @@ final class TutorController extends AbstractController
             throw $this->createAccessDeniedException();
         }
         $profile = $user->getTutorProfile() ?? new TutorProfile($user);
+        $this->denyAccessUnlessGranted(TutorProfileVoter::EDIT, $profile);
 
         if ($request->isMethod('POST')) {
             $this->validateCsrf($request, 'tutor-profile');
@@ -165,9 +167,7 @@ final class TutorController extends AbstractController
     public function editOffer(TutorOffer $offer, Request $request, EntityManagerInterface $entityManager): Response
     {
         $profile = $this->currentTutor();
-        if ($offer->getTutor()->getId() !== $profile->getId()) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->denyAccessUnlessGranted(TutorProfileVoter::EDIT, $offer->getTutor());
         if ($request->isMethod('POST')) {
             $this->validateCsrf($request, 'tutor-offer-'.$offer->getId());
             $subject = $entityManager->getRepository(Subject::class)->find($request->request->getInt('subject'));
@@ -208,9 +208,8 @@ final class TutorController extends AbstractController
     public function toggleOffer(TutorOffer $offer, Request $request, EntityManagerInterface $entityManager): Response
     {
         $this->validateCsrf($request, 'tutor-offer-toggle-'.$offer->getId());
-        if ($offer->getTutor()->getId() !== $this->currentTutor()->getId()) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->currentTutor();
+        $this->denyAccessUnlessGranted(TutorProfileVoter::EDIT, $offer->getTutor());
         $offer->setActive(!$offer->isActive());
         $entityManager->flush();
         $this->addFlash('success', 'Widoczność oferty została zmieniona.');
@@ -259,9 +258,8 @@ final class TutorController extends AbstractController
     public function removeAvailability(Availability $item, Request $request, EntityManagerInterface $entityManager): Response
     {
         $this->validateCsrf($request, 'availability-remove-'.$item->getId());
-        if ($item->getTutor()->getId() !== $this->currentTutor()->getId()) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->currentTutor();
+        $this->denyAccessUnlessGranted(TutorProfileVoter::EDIT, $item->getTutor());
         $entityManager->remove($item);
         $entityManager->flush();
         $this->addFlash('success', 'Godziny dostępności zostały usunięte.');
@@ -272,9 +270,8 @@ final class TutorController extends AbstractController
     public function removeException(AvailabilityException $item, Request $request, EntityManagerInterface $entityManager): Response
     {
         $this->validateCsrf($request, 'exception-remove-'.$item->getId());
-        if ($item->getTutor()->getId() !== $this->currentTutor()->getId()) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->currentTutor();
+        $this->denyAccessUnlessGranted(TutorProfileVoter::EDIT, $item->getTutor());
         $entityManager->remove($item);
         $entityManager->flush();
         $this->addFlash('success', 'Wyjątek został usunięty.');
