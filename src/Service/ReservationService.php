@@ -8,6 +8,7 @@ use App\Entity\ReservationStatusHistory;
 use App\Entity\RescheduleRequest;
 use App\Entity\TutorOffer;
 use App\Entity\User;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -63,7 +64,8 @@ final class ReservationService
         $connection->beginTransaction();
         try {
             $this->entityManager->lock($reservation->getTutor(), LockMode::PESSIMISTIC_WRITE);
-            $this->entityManager->refresh($reservation, LockMode::PESSIMISTIC_WRITE);
+            $storedStatus = $this->lockReservationStatus($connection, $reservation);
+            $reservation->setStatus($storedStatus);
             $isTutor = $reservation->getTutor()->getUser()->getId() === $actor->getId();
             $isStudent = $reservation->getStudent()->getId() === $actor->getId();
             $allowed = match ($newStatus) {
@@ -133,10 +135,17 @@ final class ReservationService
         $connection->beginTransaction();
         try {
             $this->entityManager->lock($reservation->getTutor(), LockMode::PESSIMISTIC_WRITE);
-            $this->entityManager->refresh($reservation, LockMode::PESSIMISTIC_WRITE);
-            $this->entityManager->refresh($proposal, LockMode::PESSIMISTIC_WRITE);
-            if ($proposal->getStatus() !== RescheduleRequest::PENDING
-                || !in_array($reservation->getStatus(), Reservation::BLOCKING_STATUSES, true)) {
+            $storedReservationStatus = $this->lockReservationStatus($connection, $reservation);
+            $reservation->setStatus($storedReservationStatus);
+            if ($proposal->getId() === null) {
+                throw new ConflictHttpException('Propozycja nie została jeszcze zapisana.');
+            }
+            $storedProposalStatus = $connection->fetchOne(
+                'SELECT status FROM reschedule_request WHERE id = ?',
+                [$proposal->getId()],
+            );
+            if ($storedProposalStatus !== RescheduleRequest::PENDING
+                || !in_array($storedReservationStatus, Reservation::BLOCKING_STATUSES, true)) {
                 throw new ConflictHttpException('Rezerwacja lub propozycja nie oczekuje już na rozpatrzenie.');
             }
             if ($accept) {
@@ -160,5 +169,22 @@ final class ReservationService
     private function notify(User $user, Reservation $reservation, string $type, string $title, string $content): void
     {
         $this->entityManager->persist(new Notification($user, $type, $title, $content, $reservation));
+    }
+
+    private function lockReservationStatus(Connection $connection, Reservation $reservation): string
+    {
+        if ($reservation->getId() === null) {
+            throw new ConflictHttpException('Rezerwacja nie została jeszcze zapisana.');
+        }
+
+        $status = $connection->fetchOne(
+            'SELECT status FROM reservation WHERE id = ?',
+            [$reservation->getId()],
+        );
+        if (!is_string($status)) {
+            throw new ConflictHttpException('Nie znaleziono rezerwacji.');
+        }
+
+        return $status;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Tests\Service;
 use App\Entity\Availability;
 use App\Entity\AvailabilityException;
 use App\Entity\EducationLevel;
+use App\Entity\Reservation;
 use App\Entity\Subject;
 use App\Entity\TutorOffer;
 use App\Entity\TutorProfile;
@@ -123,5 +124,15 @@ final class ReservationServiceTest extends KernelTestCase
         self::assertSame('80.00', $booking->getPrice());
         self::assertSame(60, $booking->getDurationMinutes());
         self::assertEquals($this->start->modify('+60 minutes'), $booking->getEndAt());
+    }
+
+    public function testTutorCanConfirmReservationWithoutRefreshLockError(): void
+    {
+        $booking = $this->reservations->book($this->offer, $this->student, $this->start);
+        $tutor = $this->offer->getTutor()->getUser();
+
+        $this->reservations->changeStatus($booking, $tutor, Reservation::CONFIRMED);
+
+        self::assertSame(Reservation::CONFIRMED, $booking->getStatus());
     }
 }
