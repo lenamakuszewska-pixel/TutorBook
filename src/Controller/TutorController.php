@@ -110,11 +110,13 @@ final class TutorController extends AbstractController
                     ->setEducation($request->request->getString('education') ?: null)
                     ->setCity($request->request->getString('city') ?: null)
                     ->setOnlineAvailable($onlineAvailable)
-                    ->setOnsiteAvailable($onsiteAvailable);
+                    ->setOnsiteAvailable($onsiteAvailable)
+                    ->setVerificationStatus(TutorProfile::VERIFICATION_APPROVED)
+                    ->setPublic(true);
                 $user->setRoles(['ROLE_USER', 'ROLE_TUTOR']);
                 $entityManager->persist($profile);
                 $entityManager->flush();
-                $this->addFlash('success', 'Profil zapisany. Widoczność wymaga zatwierdzenia przez administratora.');
+                $this->addFlash('success', 'Profil zapisany i zatwierdzony. Dodaj aktywną ofertę, aby uczniowie mogli go znaleźć.');
 
                 return $this->redirectToRoute('app_tutor_dashboard');
             }

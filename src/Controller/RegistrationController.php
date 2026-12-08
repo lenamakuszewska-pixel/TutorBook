@@ -49,6 +49,7 @@ final class RegistrationController extends AbstractController
                 ->setEmail($email)
                 ->setFirstName($firstName)
                 ->setLastName($lastName)
+                ->setActive(true)
                 ->setPhone($request->request->getString('phone') ?: null);
             if ($role === 'tutor') {
                 $user->setRoles(['ROLE_USER', 'ROLE_TUTOR']);
@@ -59,8 +60,8 @@ final class RegistrationController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash('success', $role === 'tutor'
-                ? 'Konto utworzone. Profil korepetytora będzie widoczny po weryfikacji przez administratora.'
-                : 'Konto utworzone. Możesz się zalogować.');
+                ? 'Konto utworzone i aktywne. Możesz się zalogować; profil będzie widoczny po uzupełnieniu danych i dodaniu aktywnej oferty.'
+                : 'Konto utworzone i aktywne. Możesz się zalogować.');
 
             return $this->redirectToRoute('app_login');
         }

@@ -4,7 +4,7 @@
     {% include '_navigation.html.twig' %}
     <main class="page-shell content-page narrow">
         <h1>Twój profil korepetytora</h1>
-        <p>Status weryfikacji: <strong>{{ tutor.verificationStatus }}</strong>. Administrator musi zatwierdzić profil, zanim będzie publiczny.</p>
+        <p>Status profilu: <strong>{{ tutor.verificationStatus }}</strong>. Ręczne zatwierdzenie nie jest wymagane. Po uzupełnieniu danych i dodaniu aktywnej oferty profil będzie widoczny dla uczniów.</p>
         <form method="post" class="form-card">
             <input type="hidden" name="_token" value="{{ csrf_token('tutor-profile') }}">
             <label for="displayName">Nazwa wyświetlana</label><input id="displayName" name="displayName" required value="{{ tutor.displayName }}">

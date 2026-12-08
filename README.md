@@ -30,8 +30,10 @@ Zarejestruj konto administratora i nadaj mu uprawnienia z konsoli:
 php bin/console app:user:grant-admin admin@example.com
 ```
 
-Następnie administrator może weryfikować profile korepetytorów oraz uzupełniać
-katalog. Rejestracja korepetytora tworzy profil oczekujący na zatwierdzenie.
+Nowe konta są aktywne od razu. Profile korepetytorów są zatwierdzane
+automatycznie; profil staje się publiczny po uzupełnieniu danych, a oferta
+pojawia się uczniom po jej aktywowaniu. Administrator może nadal zarządzać
+kontami i katalogiem.
 Powiadomienia e-mail wymagają skonfigurowania `MAILER_DSN`. Przypomnienia o
 lekcjach w ciągu 24 godzin uruchamia polecenie
 `php bin/console app:reservations:send-reminders` (można dodać je do crona).

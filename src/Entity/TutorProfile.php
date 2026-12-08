@@ -43,7 +43,7 @@ class TutorProfile
     private bool $onsiteAvailable = false;
 
     #[ORM\Column(length: 20)]
-    private string $verificationStatus = self::VERIFICATION_PENDING;
+    private string $verificationStatus = self::VERIFICATION_APPROVED;
 
     #[ORM\Column]
     private bool $public = false;

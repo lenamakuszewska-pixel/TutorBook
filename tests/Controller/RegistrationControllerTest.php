@@ -46,9 +46,17 @@ final class RegistrationControllerTest extends WebTestCase
         self::assertInstanceOf(User::class, $user);
         self::assertNotSame('strong-password-123', $user->getPassword());
         self::assertSame(['ROLE_USER'], $user->getRoles());
+        self::assertTrue($user->isActive());
+
+        $client->followRedirect();
+        $client->submitForm('Zaloguj', [
+            '_username' => 'jan@example.test',
+            '_password' => 'strong-password-123',
+        ]);
+        self::assertResponseRedirects('/');
     }
 
-    public function testTutorRegistrationCreatesAnUnpublishedPendingProfile(): void
+    public function testTutorRegistrationCreatesAnActiveAccountWithAnApprovedUnpublishedProfile(): void
     {
         $client = $this->client;
         $crawler = $client->request('GET', '/register');
@@ -68,9 +76,31 @@ final class RegistrationControllerTest extends WebTestCase
         $profile = static::getContainer()->get(EntityManagerInterface::class)
             ->getRepository(TutorProfile::class)->findOneBy([]);
         self::assertInstanceOf(TutorProfile::class, $profile);
-        self::assertSame(TutorProfile::VERIFICATION_PENDING, $profile->getVerificationStatus());
+        self::assertTrue($profile->getUser()->isActive());
+        self::assertSame(TutorProfile::VERIFICATION_APPROVED, $profile->getVerificationStatus());
         self::assertFalse($profile->isPublic());
         self::assertContains('ROLE_TUTOR', $profile->getUser()->getRoles());
+
+        $client->followRedirect();
+        $client->submitForm('Zaloguj', [
+            '_username' => 'ola@example.test',
+            '_password' => 'strong-password-456',
+        ]);
+        self::assertResponseRedirects('/');
+
+        $client->request('GET', '/tutor/profile');
+        $client->submitForm('Zapisz profil', [
+            'displayName' => 'Ola Tutor',
+            'description' => 'Pomagam uczniom w nauce.',
+            'onlineAvailable' => 'on',
+        ]);
+        self::assertResponseRedirects('/tutor/dashboard');
+
+        $profile = static::getContainer()->get(EntityManagerInterface::class)
+            ->getRepository(TutorProfile::class)->findOneBy([]);
+        self::assertInstanceOf(TutorProfile::class, $profile);
+        self::assertSame(TutorProfile::VERIFICATION_APPROVED, $profile->getVerificationStatus());
+        self::assertTrue($profile->isPublic());
     }
 
     public function testRegistrationRejectsMismatchedPasswords(): void
