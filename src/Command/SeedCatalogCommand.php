@@ -26,6 +26,11 @@ final class SeedCatalogCommand extends Command
             'chemia' => 'Chemia',
             'informatyka' => 'Informatyka',
             'jezyk-angielski' => 'Język angielski',
+            'biologia' => 'Biologia',
+            'geografia' => 'Geografia',
+            'jezyk-polski' => 'Język polski',
+            'historia' => 'Historia',
+            'jezyk-francuski' => 'Język francuski',
         ];
         foreach ($subjects as $slug => $name) {
             if (!$this->entityManager->getRepository(Subject::class)->findOneBy(['slug' => $slug])) {

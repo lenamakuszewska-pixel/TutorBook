@@ -20,9 +20,10 @@ Do uruchomienia aplikacji z przykładowymi danymi użyj:
 php bin/console app:demo:seed
 ```
 
-Komenda jest idempotentna i dodaje przykładowych korepetytorów, uczniów oraz
-konto administratora. Wszystkie konta demonstracyjne używają hasła
-`Demo1234!`. Konto administratora: `admin@demo.pl`.
+Komenda jest idempotentna i tworzy 15 korepetytorów, 15 uczniów, po dwie
+oferty dla każdego korepetytora oraz przykładowe rezerwacje. Dodaje też konto
+administratora `admin@tutor.com`; nowe konta demo używają hasła `Demo1234!`.
+Uruchamiaj ją wyłącznie w środowisku deweloperskim lub testowym.
 
 Zarejestruj konto administratora i nadaj mu uprawnienia z konsoli:
 

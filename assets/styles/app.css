@@ -140,9 +140,9 @@ select {
     position: relative;
     display: grid;
     min-height: 520px;
-    grid-template-columns: 1.12fr 0.88fr;
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
     align-items: center;
-    gap: 40px;
+    gap: 30px;
     padding: 36px 0 52px;
 }
 
@@ -434,10 +434,16 @@ td {
 
 .search-panel {
     display: grid;
-    max-width: 605px;
-    grid-template-columns: 1fr 1fr auto;
+    width: 100%;
+    max-width: 700px;
+    grid-template-columns:
+        minmax(155px, 1.5fr)
+        minmax(120px, 1.1fr)
+        minmax(145px, 1.4fr)
+        minmax(110px, 1fr)
+        minmax(94px, auto);
     align-items: end;
-    gap: 10px;
+    gap: 8px;
     padding: 10px;
     border: 1px solid #eeefe9;
     border-radius: 13px;
@@ -447,7 +453,7 @@ td {
 
 .field {
     min-width: 0;
-    padding: 5px 12px;
+    padding: 5px 6px;
 }
 
 .field label {
@@ -460,19 +466,24 @@ td {
     text-transform: uppercase;
 }
 
-.field select {
+.field select,
+.field input {
     width: 100%;
-    border: 0;
-    outline: 0;
-    background: transparent;
+    height: 48px;
+    min-width: 0;
+    padding: 0 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
     color: var(--ink);
     font-size: 14px;
     font-weight: 600;
 }
 
 .search-button {
-    min-height: 50px;
-    padding: 0 17px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0 16px;
     white-space: nowrap;
 }
 
@@ -480,6 +491,16 @@ td {
     margin: 13px 0 0;
     color: #858a82;
     font-size: 12px;
+}
+
+@media (max-width: 1120px) {
+    .search-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-button {
+        grid-column: 1 / -1;
+    }
 }
 
 .hero-art {
@@ -954,14 +975,6 @@ h2 {
 
     .hero-description {
         font-size: 15px;
-    }
-
-    .search-panel {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .search-button {
-        grid-column: 1 / -1;
     }
 
     .hero-art {
